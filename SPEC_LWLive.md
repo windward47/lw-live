@@ -10,7 +10,7 @@
 | 目标硬件 | AMD Ryzen AI Max+ 395, 128GB LPDDR5X |
 | 目标系统 | Ubuntu 26 (Wayland) |
 | 基座模型 | LingBot-World-Base (Cam + Act), LingBot-World-Fast |
-| 辅助 LLM | DeepSeek API (V3 / R1) |
+| 辅助 LLM | DeepSeek API (deepseek-chat / 附录 E.3 有更新说明) |
 | 首发平台 | B站 (bilibili) |
 | 输出模式 | 准连续（chunk 式生成 + 过渡动画，画面不中断） |
 | 日期 | 2026-07 |
@@ -1678,4 +1678,156 @@ python generate.py --task i2v-A14B --size 480*832 \
 - GPU 温度过高时自动降步数
 - 显存不足时自动 offload
 - benchmark 报告生成
+
+---
+
+## 附录 E: 市场与竞品调研 (2026-07)
+
+### E.1 竞品定位图
+
+```
+         交互性 (观众驱动)
+              ▲
+              │
+              │  ★ LWLive (目标位置)
+              │      世界模型 × 直播 × 观众交互 × LLM
+              │
+   Oasis ●    │
+   Genie 2 ●  │
+   GameNGen●  │
+              │               ● Open-Sora Plan (Helios ~19.5 FPS)
+              │
+              │     ● MuseV/MuseTalk (VTuber 管线)
+              │
+ ─────────────┼──────────────────────────────▶ 实时性
+          离线 │   准实时      实时
+              │
+              │      ● Open-Sora
+              │      ● HunyuanVideo
+              │      ● CogVideoX
+              │      ● AnimateDiff
+              │
+```
+
+### E.2 核心竞品分析
+
+| 竞品 | 方 | 类型 | 实时 | 交互 | 直播 | 多观众 | 威胁 |
+|---|---|---|---|---|---|---|---|
+| **Oasis** | Decart/Etched | 交互世界模型 (Minecraft 风格) | ✅ 20FPS | ✅ 键盘 | ❌ | ❌ | 高 |
+| **Genie 2** | DeepMind | 从图像生成可交互 3D 环境 | 未知 | ✅ | ❌ | ❌ | 中 |
+| **GameNGen** | Google | 神经网络游戏引擎 (DOOM) | ✅ 20FPS | ✅ | ❌ | ❌ | 低 |
+| **Open-Sora** | HPC-AI | 开源视频生成 (29k⭐) | ❌ | ❌ | ❌ | ❌ | 低 |
+| **HunyuanVideo** | 腾讯 | 13B 视频基础模型 | ❌ | ❌ | ❌ | ❌ | 低 |
+| **MuseV/MuseTalk** | 腾讯 TME | VTuber 管线 (唇形同步) | ⚠️ | ❌ | ❌ | ❌ | 中 |
+
+**LWLive 独占位置**: 世界模型 × 直播推流 × 多观众交互 × LLM 语义理解 — 目前无直接竞品。
+
+### E.3 技术路线调研
+
+#### 世界模型现状 (2026)
+
+| 模型 | 参数 | 分辨率 | FPS | 开源 | 架构 |
+|---|---|---|---|---|---|
+| Oasis | 500M | ~360p | 20 | ✅ | ViT + DiT |
+| GameNGen | SD 微调 | ~DOOM 分辨率 | 20 | ❌ | Diffusion |
+| LingBot-World | 14B | 480p/720p | 16 | ✅ | DiT (Wan2.2) |
+| Genie 2 | 11B | ~360p | 未公开 | ❌ | Autoregressive latent |
+
+**关键发现**: LingBot-World 是目前**最大的开源交互世界模型** (14B)，支持 WASD+相机位姿双模控制。
+
+#### DeepSeek API 现状
+
+| 项 | DeepSeek V3 | DeepSeek R1 |
+|---|---|---|
+| 模型名 | `deepseek-chat` | `deepseek-reasoner` |
+| 参数 | 671B MoE (~37B 激活) | 671B MoE |
+| 上下文 | 128K tokens | 128K tokens |
+| 价格 (输入) | ~$0.27/M tokens | 更高 (含推理 tokens) |
+| 价格 (输出) | ~$1.10/M tokens | 更高 |
+| JSON 模式 | ✅ `response_format: json_object` | ✅ |
+| 图片输入 | ❌ 不支持 | ❌ 不支持 |
+| 延迟 | 中等 | 较慢 (链式推理) |
+
+> ⚠️ **注意**: 子 agent 未找到 DeepSeek V4 的确认信息。规格书中的 `deepseek-chat` 引用指代 DeepSeek API 当前最新可用模型。如 V4 已发布，仅需修改 config 中 model 字段。
+>
+> **图片审核**: DeepSeek 不支持图片输入。图片审核需额外接入多模态 API (如 GPT-4o / Gemini) 或使用本地 NSFW 检测模型。
+
+#### AMD AI Max+ 395 ROCm 支持状态 (关键更新)
+
+| 维度 | 状态 |
+|---|---|
+| **GPU 目标** | **gfx1151** (非 gfx1150，之前文档有误) |
+| **ROCm 7.2.4 官方支持** | ❌ **不在** 官方兼容矩阵 |
+| **TheRock 夜间构建** | ✅ 构建通过 + 健全性测试通过 (Linux) |
+| **TheRock Windows** | ✅ 构建通过 + 测试通过 + **已 Release Ready** |
+| **PyTorch 安装** | ✅ 可通过 TheRock nightly pip 安装 |
+| **Ubuntu 26 支持** | ❌ **不在** 任何 ROCm 版本支持列表 |
+| **推荐 OS** | Ubuntu 24.04 LTS |
+
+**TheRock 安装命令 (gfx1151)**:
+```bash
+# ROCm SDK
+pip install --index-url https://rocm.nightlies.amd.com/whl-multi-arch/ \
+    "rocm[libraries,device-gfx1151]"
+
+# PyTorch
+pip install --index-url https://rocm.nightlies.amd.com/v2/gfx1151/ \
+    torch torchaudio torchvision
+```
+
+**影响**: gfx1151 是 RDNA 3.5 中优先级最高的 Linux 目标，但仍是 nightly。**建议准备 Ubuntu 24.04 备选系统**。
+
+### E.4 市场调研
+
+#### 市场规模
+
+| 市场 | 2026 规模 | 增长率 | 来源 |
+|---|---|---|---|
+| 全球生成式 AI | $3,947 亿 | CAGR 12.6% (至2032) | Statista |
+| 全球 AI 市场 | ~$2,550 亿 (2025) | 至2030超$1.2万亿 | Statista |
+| 世界模型融资 | $50亿+ (2026上半年) | 爆发期 | TechCrunch |
+
+#### 世界模型融资热度 (2026)
+
+| 公司 | 融资 | 估值 | 备注 |
+|---|---|---|---|
+| AMI Labs (Yann LeCun) | $10.3 亿 | — | 前 Meta 首席科学家 |
+| World Labs (李飞飞) | $10 亿 | — | $12.9 亿总融资 |
+| Odyssey | $3.1 亿 B 轮 | $14.5 亿 | Amazon/AMD/GV 投资 |
+| Runway | $3.15 亿 E 轮 | $53 亿 | 从视频生成转向世界模型 |
+| Higgsfield | $1.3 亿 | $13 亿 | 9个月 $2 亿 ARR |
+| General Intuition | $1.34 亿种子 | ~$20 亿 (洽谈中) | — |
+
+#### 中国监管要求
+
+| 要求 | 说明 |
+|---|---|
+| AI 内容标注 | 必须明确标识 AI 生成内容 |
+| 实名注册 | 用户和主播需实名 |
+| 内容审核 | 必须建立内容过滤机制 |
+| 算法备案 | 向网信办备案算法 |
+| 数据安全 | 遵守《个人信息保护法》 |
+| 禁止内容 | 不得生成危害国家安全/虚假新闻等 |
+
+#### 变现模式
+
+| 模式 | 优先级 | 参考 |
+|---|---|---|
+| 打赏驱动 AI 动作 | 🔴 高 | B站 Super Chat + 弹幕互动游戏 |
+| 订阅制高级模式 | 🔴 高 | Twitch 订阅 / B站大会员 |
+| 虚拟礼物/AI 生成物 | 🟡 中 | 中国虚拟礼物市场 $200亿+ |
+| API 授权 | 🟡 中 | Runway 企业合作模式 |
+| 创作者 SaaS 工具 | 🟡 中 | Runway $4000万 ARR / Higgsfield $2亿 ARR |
+
+---
+
+## 附录 F: 风险更新
+
+| 风险 | 概率 | 影响 | 调研后更新 |
+|---|---|---|---|
+| ROCm gfx1151 nightly 不稳定 | 中 | 高 | TheRock 已通过健全性测试，风险低于预期 |
+| Ubuntu 26 不兼容 | 高 | 中 | 建议准备 Ubuntu 24.04 双启动或容器 |
+| DeepSeek 不支持图片审核 | 确定 | 中 | 需额外接入多模态 API 或本地 NSFW 模型 |
+| 世界模型融资热 → 巨头入场 | 高 | 高 | Runway/DeepMind/Odyssey 均在布局，需快速迭代 |
+| 中国 AI 内容监管收紧 | 中 | 高 | 已设计三级审核，需持续跟踪政策 |
 
