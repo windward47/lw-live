@@ -1,0 +1,54 @@
+# LWLive 默认配置
+# 复制为 local.yaml 并填入实际值后使用
+
+world_engine:
+  checkpoint_dir: "./models/lingbot-world-base-cam"
+  resolution: "480*832"
+  use_fast: true
+  t5_cpu: true
+  quantized: false
+  sample_steps: 20
+  chunk_frames: 17        # 4n+1
+
+llm:
+  provider: "deepseek"
+  api_key: "${DEEPSEEK_API_KEY}"
+  base_url: "https://api.deepseek.com"
+  model: "deepseek-chat"
+  timeout_seconds: 3.0
+  max_retries: 1
+  temperature: 0.3
+  max_tokens: 512
+
+bilibili:
+  room_id: 0              # 必填: B站直播间 ID
+  cookie_file: "./config/bili_cookie.txt"
+  reconnect_interval: 5
+
+orchestrator:
+  mode: "explore"
+  chunk_interval: 3.0     # 秒, 每 N 秒产出一个视频 chunk
+  vote_window: 5.0        # 秒, 投票窗口
+  max_queue_size: 100
+  host_user_ids: []       # 主播 B站 UID
+
+stream:
+  rtmp_url: "${RTMP_URL}"
+  fps: 30
+  width: 832
+  height: 480
+  codec: "h264"
+  bitrate: "4M"
+  waiting_animation: true
+  waiting_overlay: "./assets/waiting.png"
+
+web_ui:
+  host: "0.0.0.0"
+  port: 8080
+  password: "${CONSOLE_PASSWORD}"
+
+safety:
+  keyword_blocklist: "./config/blocklist.txt"
+  llm_moderation: true
+  image_moderation: true
+  replacement_policy: "silent"   # silent | notify_host

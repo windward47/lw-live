@@ -1,0 +1,37 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+*.egg
+
+# 环境
+.venv/
+venv/
+env/
+
+# 配置 (含密钥)
+config/local.yaml
+config/bili_cookie.txt
+
+# 模型权重 (太大，不入库)
+models/
+
+# 生成产物
+output/
+*.mp4
+*.avi
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# 上游仓库 (独立 git)
+lingbot-world/

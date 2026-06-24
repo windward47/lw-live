@@ -1,0 +1,14 @@
+# LWLive 本地开发配置 (覆盖 default.yaml)
+# 使用: python -m lwlive.run_live --config config/local.yaml
+
+world_engine:
+  checkpoint_dir: "./models/lingbot-world-base-cam"
+
+bilibili:
+  room_id: 12345          # 替换为实际直播间 ID
+
+stream:
+  rtmp_url: "rtmp://live-push.bilivideo.com/live-bvc/your-stream-key"
+
+llm:
+  api_key: "sk-your-deepseek-key"
