@@ -35,9 +35,10 @@ class ParsedCommand:
     """指令解析器的输出。"""
     action_string: str | None = None         # "w-10,a-5,j-10"
     prompt: str | None = None                # 场景描述 (中文, 待增强)
-    image_url: str | None = None
+    preset_image_id: int | None = None       # 主播预设图库编号 (替代观众上传)
     mode_hint: LiveMode | None = None
     confidence: float = 0.0
+    needs_cloud: bool = False                # True = 需要调用 DeepSeek 精析
 
 
 @dataclass

@@ -1,0 +1,14 @@
+{
+  "task_id": "20260625-spec-hardening",
+  "status": "in_progress",
+  "current_iteration": 1,
+  "stale_count": 0,
+  "started_at": "2026-06-25T04:00:00Z",
+  "criteria_status": {
+    "spec_updated": false,
+    "agents_updated": false,
+    "stubs_updated": false,
+    "config_updated": false,
+    "pushed": false
+  }
+}

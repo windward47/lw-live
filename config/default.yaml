@@ -11,14 +11,24 @@ world_engine:
   chunk_frames: 17        # 4n+1
 
 llm:
-  provider: "deepseek"
-  api_key: "${DEEPSEEK_API_KEY}"
-  base_url: "https://api.deepseek.com"
-  model: "deepseek-chat"
-  timeout_seconds: 3.0
-  max_retries: 1
-  temperature: 0.3
-  max_tokens: 512
+  # 混合架构: 95% 本地小模型 + 5% 云端 API
+  local:
+    enabled: true
+    model: "Qwen/Qwen2.5-1.5B-Instruct"
+    device: "cuda"
+  cloud:
+    provider: "deepseek"
+    api_key: "${DEEPSEEK_API_KEY}"
+    base_url: "https://api.deepseek.com"
+    model: "deepseek-chat"
+    timeout_seconds: 3.0
+    max_retries: 1
+    temperature: 0.3
+    max_tokens: 512
+  # 触发云端的阈值 (弹幕长度 > N 或 逗号 > M)
+  cloud_threshold:
+    text_length: 50
+    comma_count: 2
 
 bilibili:
   room_id: 0              # 必填: B站直播间 ID
@@ -39,8 +49,23 @@ stream:
   height: 480
   codec: "h264"
   bitrate: "4M"
+  # RIFE 过渡帧 (延迟伪装, <100ms 视觉反馈)
+  rife:
+    enabled: true
+    n_transition_frames: 2
+  # 超分辨率 (480→960P, pad 到 1080P)
+  super_res:
+    enabled: true
+    scale: 2
+    model: "realesrgan-x4plus"
   waiting_animation: true
   waiting_overlay: "./assets/waiting.png"
+
+# 主播预设图库 (替代观众上传图片, 合规方案)
+image_library:
+  enabled: true
+  dir: "./assets/preset_images/"
+  max_images: 20
 
 web_ui:
   host: "0.0.0.0"
@@ -50,5 +75,5 @@ web_ui:
 safety:
   keyword_blocklist: "./config/blocklist.txt"
   llm_moderation: true
-  image_moderation: true
+  image_moderation: false   # 已砍掉观众图片上传, 仅主播预设图库
   replacement_policy: "silent"   # silent | notify_host
